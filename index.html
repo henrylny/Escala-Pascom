@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>PASCOM · Planejamento Estratégico | Tríduo da Padroeira · Mês Mariano 2026</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <!-- Firebase SDKs -->
+    <script type="module">
+        // Importar Firebase (versão modular)
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+        import { getFirestore, doc, getDoc, setDoc, updateDoc } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+
+        // ========== COLE SEU firebaseConfig AQUI ==========
+        // Substitua pelos dados do seu projeto Firebase
+const firebaseConfig = {
+  apiKey: "AIzaSyBpT2y3NM-FmdCuZzJ5j3rmF3J_aezUeLE",
+  authDomain: "escala-pasco.firebaseapp.com",
+  projectId: "escala-pasco",
+  storageBucket: "escala-pasco.firebasestorage.app",
+  messagingSenderId: "564454117083",
+  appId: "1:564454117083:web:25aea93a6b644e002286fe",
+  measurementId: "G-BENPNCZKG4"
+};
+        // =================================================
+
+        // Inicializar Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // Referências aos documentos no Firestore
+        const recebimentoStatusRef = doc(db, "pascomData", "recebimentoStatus");
+        const suspensoesManuaisRef = doc(db, "pascomData", "suspensoesManuais");
+        const checklistRef = doc(db, "pascomData", "checklist");
+
+        // Funções globais para acesso de outros scripts
+        window.db = db;
+        window.recebimentoStatusRef = recebimentoStatusRef;
+        window.suspensoesManuaisRef = suspensoesManuaisRef;
+        window.checklistRef = checklistRef;
+
+        // Carregar dados iniciais e expor funções de persistência
+        async function loadInitialData() {
+            try {
+                const [recebimentoSnap, suspensoesSnap, checklistSnap] = await Promise.all([
+                    getDoc(recebimentoStatusRef),
+                    getDoc(suspensoesManuaisRef),
+                    getDoc(checklistRef)
+                ]);
+                window.recebimentoStatus = recebimentoSnap.exists() ? recebimentoSnap.data() : {};
+                window.suspensoesManuais = suspensoesSnap.exists() ? suspensoesSnap.data() : {};
+                window.checklist = checklistSnap.exists() ? checklistSnap.data() : {};
+            } catch (error) {
+                console.error("Erro ao carregar dados do Firestore:", error);
+                window.recebimentoStatus = {};
+                window.suspensoesManuais = {};
+                window.checklist = {};
+            }
+            // Disparar evento para que o resto da página saiba que os dados estão prontos
+            window.dispatchEvent(new CustomEvent("firebaseDataLoaded"));
+        }
+
+        window.updateRecebimentoStatusFirebase = async (eventId, newStatus) => {
+            const current = window.recebimentoStatus || {};
+            current[eventId] = newStatus;
+            await setDoc(recebimentoStatusRef, current);
+            window.recebimentoStatus = current;
+        };
+
+        window.updateSuspensoesManuaisFirebase = async (newSuspensoes) => {
+            await setDoc(suspensoesManuaisRef, newSuspensoes);
+            window.suspensoesManuais = newSuspensoes;
+        };
+
+        window.updateChecklistFirebase = async (newChecklist) => {
+            await setDoc(checklistRef, newChecklist);
+            window.checklist = newChecklist;
+        };
+
+        loadInitialData();
+    </script>
+    <style>
+        /* Seu CSS original - mantido intacto */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: radial-gradient(circle at 10% 20%, #fef5e7 0%, #fff0e0 100%); font-family: 'Inter', system-ui, -apple-system, sans-serif; color: #3e2a1f; line-height: 1.4; scroll-behavior: smooth; position: relative; overflow-x: hidden; }
+        body::before { content: ''; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle at 30% 40%, rgba(236,14,14,0.05) 0%, rgba(0,0,0,0) 70%); pointer-events: none; z-index: 0; animation: bgPulse 12s infinite alternate; }
+        @keyframes bgPulse { 0% { opacity: 0.3; transform: scale(1); } 100% { opacity: 0.6; transform: scale(1.05); } }
+        .container { max-width: 1300px; margin: 2rem auto; padding: 0 1.5rem; position: relative; z-index: 1; }
+        .hero { background: linear-gradient(105deg, #c0342a 0%, #e67e22 100%); border-radius: 2rem; padding: 2.5rem 2rem; margin-bottom: 2rem; position: relative; overflow: hidden; box-shadow: 0 25px 35px -12px rgba(0,0,0,0.25); animation: fadeInUp 0.8s ease-out; border: 1px solid rgba(255,225,140,0.4); }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        .hero::before { content: ''; position: absolute; top: -30%; right: -10%; width: 280px; height: 280px; background: radial-gradient(circle, rgba(255,225,100,0.25) 0%, rgba(255,200,80,0) 70%); border-radius: 50%; pointer-events: none; animation: floatGlow 8s infinite alternate; }
+        @keyframes floatGlow { 0% { transform: translate(0,0) scale(1); opacity: 0.3; } 100% { transform: translate(-15px,-15px) scale(1.2); opacity: 0.6; } }
+        .hero h1 { font-size: 2.8rem; font-weight: 800; letter-spacing: -0.02em; background: linear-gradient(135deg, #fff5e6, #ffe0b3); background-clip: text; -webkit-background-clip: text; color: transparent; margin-bottom: 0.5rem; }
+        .hero p { font-size: 1.2rem; color: #fff3e0; font-weight: 400; max-width: 80%; }
+        .stats-badge { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1.5rem; }
+        .stat-pill { background: rgba(255,245,210,0.25); backdrop-filter: blur(8px); padding: 0.4rem 1rem; border-radius: 40px; font-weight: 500; font-size: 0.9rem; color: #fff0dd; border: 1px solid rgba(255,215,150,0.6); transition: transform 0.2s ease, background 0.2s; }
+        .stat-pill:hover { transform: scale(1.05); background: rgba(255,245,210,0.4); }
+        .filter-bar { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; margin-bottom: 1rem; gap: 1rem; animation: fadeInUp 0.6s ease-out 0.1s both; }
+        .filter-group { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+        .filter-label { font-size: 0.8rem; color: #7a5a3a; font-weight: 500; }
+        .filter-btn { background: transparent; border: 1px solid #d5994b; padding: 0.4rem 1.2rem; border-radius: 40px; font-weight: 500; font-size: 0.85rem; cursor: pointer; transition: all 0.25s cubic-bezier(0.2,0.9,0.4,1.1); color: #5a3e2a; position: relative; overflow: hidden; }
+        .filter-btn::after { content: ''; position: absolute; top: 50%; left: 50%; width: 0; height: 0; border-radius: 50%; background: rgba(236,14,14,0.2); transform: translate(-50%,-50%); transition: width 0.4s, height 0.4s; }
+        .filter-btn:active::after { width: 100px; height: 100px; }
+        .filter-btn.active, .filter-btn:hover { background: #ec0e0e; border-color: #ec0e0e; color: white; box-shadow: 0 4px 10px rgba(236,14,14,0.3); transform: translateY(-2px); }
+        .search-bar { margin-bottom: 1.8rem; animation: fadeInUp 0.6s ease-out 0.05s both; }
+        .search-input { width: 100%; max-width: 400px; background: rgba(255,250,240,0.9); border: 1px solid #d5994b; border-radius: 60px; padding: 0.7rem 1.2rem; font-size: 0.95rem; color: #3e2a1f; font-family: inherit; transition: all 0.2s; }
+        .search-input:focus { outline: none; border-color: #ec0e0e; background: white; box-shadow: 0 0 0 3px rgba(236,14,14,0.15); }
+        .search-input::placeholder { color: #b28b65; }
+        .suspensoes-section { background: linear-gradient(125deg, #fef1e0, #fce8d4); border-radius: 2rem; padding: 1.5rem; margin-bottom: 2rem; border: 1px solid #ec0e0e; animation: fadeInUp 0.6s ease-out 0.1s both; }
+        .suspensoes-section h3 { font-size: 1.5rem; font-weight: 700; display: flex; align-items: center; gap: 10px; margin-bottom: 1rem; color: #c62828; }
+        .suspensoes-lista { display: flex; flex-direction: column; gap: 0.8rem; }
+        .suspenso-item { background: white; border-radius: 1rem; padding: 0.8rem 1rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.8rem; border-left: 4px solid #c62828; }
+        .suspenso-nome { font-weight: 700; font-size: 1rem; min-width: 120px; }
+        .suspenso-periodo { background: #fef0e0; padding: 0.2rem 0.8rem; border-radius: 30px; font-size: 0.8rem; font-weight: 500; color: #c62828; }
+        .admin-suspenso-controls { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+        .mes-selector { background: white; border: 1px solid #d5994b; border-radius: 30px; padding: 0.2rem 0.6rem; font-size: 0.7rem; cursor: pointer; transition: all 0.2s; }
+        .mes-selector.selected { background: #ec0e0e; color: white; border-color: #ec0e0e; }
+        .mes-selector.disabled { opacity: 0.3; pointer-events: none; }
+        .btn-remover-suspensao { background: #c62828; color: white; border: none; border-radius: 30px; padding: 0.2rem 0.8rem; font-size: 0.7rem; cursor: pointer; transition: all 0.2s; }
+        .btn-remover-suspensao:hover { background: #8b1a1a; transform: scale(1.02); }
+        .btn-adicionar-suspensao { background: #2e7d32; color: white; border: none; border-radius: 30px; padding: 0.3rem 1rem; font-size: 0.8rem; cursor: pointer; transition: all 0.2s; margin-top: 0.5rem; }
+        .btn-adicionar-suspensao:hover { background: #1b5e20; transform: scale(1.02); }
+        .input-novo-suspenso { border: 1px solid #d5994b; border-radius: 30px; padding: 0.3rem 1rem; font-size: 0.8rem; width: 150px; }
+        .sem-suspensos { text-align: center; padding: 1rem; color: #b28b65; font-style: italic; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 1.8rem; margin-bottom: 3rem; }
+        .card { backdrop-filter: blur(2px); border-radius: 1.8rem; overflow: hidden; transition: all 0.4s cubic-bezier(0.2,0.9,0.4,1.1); box-shadow: 0 8px 20px rgba(0,0,0,0.08); display: flex; flex-direction: column; opacity: 0; transform: translateY(20px); animation: cardReveal 0.5s ease-out forwards; }
+        @keyframes cardReveal { to { opacity: 1; transform: translateY(0); } }
+        .card-video { background: rgba(255,248,235,0.95); border: 1px solid #fde120; }
+        .card-video:hover { background: white; border-color: #ec0e0e; transform: translateY(-8px) scale(1.02); box-shadow: 0 25px 35px -12px rgba(0,0,0,0.2); }
+        .card-arte { background: rgba(255,250,240,0.95); border: 1px solid #d5994b; }
+        .card-arte:hover { background: white; border-color: #fde120; transform: translateY(-8px) scale(1.02); box-shadow: 0 25px 35px -12px rgba(0,0,0,0.2); }
+        .card-past { filter: grayscale(0.5); opacity: 0.8; }
+        .card-past .check-group { pointer-events: none; background: #e0d6c8; }
+        .card-past input { pointer-events: none; }
+        .card-past .admin-buttons { pointer-events: auto; }
+        .card-header { padding: 1.2rem 1.5rem 0.8rem; border-bottom: 2px solid #ffe0b3; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+        .date { background: #fde120; padding: 0.25rem 1rem; border-radius: 30px; font-weight: 700; font-size: 0.9rem; color: #5a3e2a; display: inline-block; transition: all 0.2s; border: 1px solid #ec0e0e; }
+        .card:not(.card-past):hover .date { background: #ec0e0e; color: white; transform: scale(1.02); border-color: #fde120; }
+        .type-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 0.75rem; font-weight: 600; padding: 0.2rem 0.8rem; border-radius: 50px; background: #fff2e0; transition: transform 0.2s; }
+        .type-badge.video { background: #ec0e0e; color: white; border: none; }
+        .type-badge.arte { background: #d5994b; color: white; border: none; }
+        .card:not(.card-past):hover .type-badge { transform: scale(1.05); }
+        .card-title { font-size: 1.35rem; font-weight: 700; padding: 0 1.5rem; margin: 0.6rem 0 0.2rem; color: #3e2a1f; }
+        .card-content { padding: 0.8rem 1.5rem 1.2rem; flex: 1; }
+        .individualidade { font-size: 0.9rem; background: #fffaf0; padding: 0.8rem 1rem; border-radius: 1rem; border-left: 4px solid #ec0e0e; margin-bottom: 1rem; color: #4a3729; }
+        .card:not(.card-past):hover .individualidade { border-left-color: #fde120; }
+        .escala { background: #fef7e8; border-radius: 1rem; padding: 0.8rem 1rem; border-left: 4px solid #d5994b; font-size: 0.85rem; transition: all 0.2s; }
+        .escala-arte { border-left-color: #ec0e0e; background: #fff5e6; }
+        .membros { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.7rem; }
+        .membro { background: white; padding: 0.2rem 0.8rem; border-radius: 30px; font-size: 0.75rem; font-weight: 500; color: #3e2a1f; box-shadow: 0 1px 2px rgba(0,0,0,0.05); border: 1px solid #fde120; transition: all 0.2s; }
+        .card:not(.card-past) .membro:hover { background: #fde120; transform: translateY(-2px) scale(1.02); border-color: #ec0e0e; }
+        .card-footer { padding: 0.8rem 1.5rem 1.2rem; border-top: 1px solid #ffe0b3; background: #fffef8; display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; }
+        .check-group { display: flex; align-items: center; gap: 0.4rem; font-size: 0.75rem; background: #fef0e0; padding: 0.3rem 0.8rem; border-radius: 30px; transition: all 0.2s; cursor: pointer; border: 1px solid #d5994b; }
+        .card:not(.card-past) .check-group:hover { background: #fde120; transform: translateY(-1px); border-color: #ec0e0e; }
+        .check-group input { width: 16px; height: 16px; cursor: pointer; accent-color: #ec0e0e; transition: transform 0.1s ease; }
+        .check-group input:active { transform: scale(0.9); }
+        .check-group input:checked { animation: checkPulse 0.3s ease-out; }
+        @keyframes checkPulse { 0% { transform: scale(1); } 50% { transform: scale(1.2); } 100% { transform: scale(1); } }
+        .check-group label { cursor: pointer; user-select: none; transition: color 0.2s; color: #5a3e2a; }
+        .card:not(.card-past) .check-group:hover label { color: #ec0e0e; }
+        .recebimento-status { display: flex; align-items: center; gap: 0.5rem; padding: 0.3rem 0.8rem; border-radius: 30px; font-size: 0.75rem; font-weight: 600; }
+        .status-recebido { background: #2e7d32; color: white; }
+        .status-nao-recebido { background: #c62828; color: white; }
+        .status-aguardando { background: #ed6c02; color: white; }
+        .admin-buttons { display: flex; gap: 0.5rem; }
+        .admin-btn { padding: 0.3rem 0.8rem; border-radius: 30px; font-size: 0.7rem; font-weight: 600; cursor: pointer; transition: all 0.2s; border: none; }
+        .admin-btn-recebido { background: #2e7d32; color: white; }
+        .admin-btn-recebido:hover { background: #1b5e20; transform: scale(1.02); }
+        .admin-btn-nao-recebido { background: #c62828; color: white; }
+        .admin-btn-nao-recebido:hover { background: #b71c1c; transform: scale(1.02); }
+        .admin-btn-aguardando { background: #ed6c02; color: white; }
+        .admin-btn-aguardando:hover { background: #c55a02; transform: scale(1.02); }
+        .no-results { text-align: center; padding: 3rem 1rem; background: rgba(0,0,0,0.05); border-radius: 2rem; color: #b28b65; font-size: 1.1rem; grid-column: 1 / -1; }
+        .deadline-panel { background: linear-gradient(115deg, #fef1e0, #fce8d4); border-radius: 2rem; padding: 1.5rem; margin-bottom: 2rem; color: #5a3e2a; display: flex; flex-direction: column; gap: 1rem; box-shadow: 0 10px 20px rgba(0,0,0,0.05); animation: fadeInUp 0.7s ease-out 0.05s both; border: 1px solid #fde120; }
+        .deadline-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.8rem; transition: transform 0.2s; }
+        .deadline-row:hover { transform: translateX(5px); }
+        .deadline-text { font-size: 0.95rem; font-weight: 500; line-height: 1.4; }
+        .deadline-highlight { background: #ec0e0e; color: white; padding: 0.2rem 0.8rem; border-radius: 40px; font-weight: 700; font-size: 0.85rem; display: inline-block; transition: all 0.2s; }
+        .deadline-highlight:hover { transform: scale(1.02); background: #d40c0c; }
+        .commitment-panel { background: linear-gradient(115deg, #fce6d4, #fddcbc); border-radius: 2rem; padding: 1.5rem; margin-bottom: 2rem; color: #5a3a1f; border: 2px solid #ec0e0e; box-shadow: 0 0 15px rgba(236,14,14,0.15); animation: fadeInUp 0.7s ease-out 0.05s both; text-align: center; display: none; }
+        .commitment-panel.visible { display: block; }
+        .commitment-panel h4 { font-size: 1.3rem; font-weight: 800; margin-bottom: 0.5rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem; }
+        .suspensos-lista-compacta { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 0.8rem; }
+        .suspenso-tag-compacto { background: #c62828; color: white; padding: 0.2rem 0.8rem; border-radius: 40px; font-size: 0.85rem; font-weight: 600; }
+        .recording-warning { background: linear-gradient(115deg, #fff2e0, #ffe8cc); border-radius: 2rem; padding: 1.2rem 1.5rem; margin-bottom: 2rem; color: #7a521f; border-left: 6px solid #fde120; animation: fadeInUp 0.7s ease-out 0.05s both; font-size: 0.9rem; }
+        .recording-warning strong { color: #ec0e0e; }
+        .insights-section { background: linear-gradient(125deg, #fdf3e6, #faead8); border-radius: 2rem; padding: 2rem; margin-top: 1rem; margin-bottom: 2rem; color: #5a3e2a; box-shadow: 0 10px 20px rgba(0,0,0,0.05); animation: fadeInUp 0.6s ease-out 0.1s both; border: 1px solid #d5994b; }
+        .insights-section h3 { font-size: 1.7rem; font-weight: 700; display: flex; align-items: center; gap: 10px; margin-bottom: 1.5rem; }
+        .stats-modern { display: flex; flex-wrap: wrap; gap: 1.5rem; justify-content: space-between; }
+        .stat-modern-card { background: rgba(255,255,240,0.7); backdrop-filter: blur(4px); border-radius: 1.5rem; padding: 1rem 1.5rem; flex: 1; min-width: 170px; border: 1px solid #fde120; transition: all 0.2s; }
+        .stat-modern-card:hover { transform: translateY(-5px); background: white; border-color: #ec0e0e; }
+        .stat-number { font-size: 2.5rem; font-weight: 800; color: #ec0e0e; line-height: 1; }
+        .footer-note { text-align: center; padding: 1.2rem; color: #b28b65; font-size: 0.85rem; border-top: 1px solid #fde120; margin-top: 2rem; animation: fadeInUp 0.5s ease-out 0.2s both; }
+        @media (max-width: 780px) { .hero h1 { font-size: 2rem; } .hero p { max-width: 100%; } .grid { grid-template-columns: 1fr; } .filter-bar { flex-direction: column; align-items: stretch; } .filter-group { justify-content: flex-start; } .card-footer { flex-direction: column; gap: 0.6rem; } .check-group { justify-content: space-between; } .suspenso-item { flex-direction: column; align-items: flex-start; } }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="hero">
+        <h1>📅 PASCOM · Tríduo da Padroeira & Mês Mariano</h1>
+        <p>21 de abril a 31 de maio · Vídeos, artes e terços caminhando</p>
+        <div class="stats-badge">
+            <span class="stat-pill">🎬 14 vídeos (grupos de 2 a 4 pessoas)</span>
+            <span class="stat-pill">🖌️ 5 artes · equipe de criação</span>
+            <span class="stat-pill">👥 20 membros ativos (3 suspensos)</span>
+        </div>
+    </div>
+
+    <div class="deadline-panel">
+        <div class="deadline-row"><div class="deadline-text">⏱️ <strong>Política de entrega</strong> · conteúdo regular (vídeo/arte) deve estar finalizado <span class="deadline-highlight">no mínimo 3 dias antes da data de postagem</span> para revisão e agendamento.</div><div>✔️ Organização = sucesso</div></div>
+        <div class="deadline-row"><div class="deadline-text">👗 <strong>Vestimentas obrigatórias para gravações:</strong> calça comprida e camisa (evitar shorts, saias curtas, decotes, croppeds, roupas transparentes ou estampas chamativas). <span class="deadline-highlight">Quem aparecer com roupa inadequada NÃO poderá gravar</span> — o grupo deverá substituí-lo imediatamente.</div></div>
+        <div class="deadline-row"><div class="deadline-text">📝 <strong>Roteiros e inspirações</strong> dos vídeos devem ser enviados antecipadamente para <strong>Henry ou Ruanny</strong>, para fins de aprovação.</div></div>
+        <div class="deadline-row"><div class="deadline-text">⚠️ <strong>Faltas / imprevistos:</strong> Avisar com antecedência à coordenação para ajustes.</div></div>
+        <div class="deadline-row"><div class="deadline-text">🚫 <strong>Regra de suspensão:</strong> Se um vídeo com data JÁ PASSADA estiver marcado como <strong>"❌ NÃO RECEBIDO"</strong>, todos os membros daquele grupo serão automaticamente suspensos.</div></div>
+    </div>
+
+    <div id="commitmentPanel" class="commitment-panel">
+        <h4>⚠️ ATENÇÃO ⚠️</h4>
+        <p><strong>Falta de comprometimento com as gravações (atrasos, ausências não justificadas ou descumprimento das normas de vestimenta) resultará em SUSPENSÃO em futuras escalas.</strong><br>O respeito ao cronograma é essencial para o bom funcionamento da PASCOM.</p>
+        <div id="suspensosListaCompacta" class="suspensos-lista-compacta"></div>
+        <p style="margin-top: 0.5rem; font-size: 0.75rem;">⚠️ A suspensão será revista mediante justificativa e nova entrega do conteúdo.</p>
+    </div>
+
+    <div id="suspensoesSection" class="suspensoes-section">
+        <h3>🚫 LISTA DE SUSPENSÕES ATIVAS</h3>
+        <div id="suspensoesListaContainer" class="suspensoes-lista"></div>
+        <div id="adminSuspensoControls" style="display: none;">
+            <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; align-items: center;">
+                <input type="text" id="novoSuspensoInput" class="input-novo-suspenso" placeholder="Nome da pessoa">
+                <button id="btnAdicionarSuspenso" class="btn-adicionar-suspensao">➕ Adicionar suspensão</button>
+            </div>
+            <p style="font-size: 0.7rem; color: #7a5a3a; margin-top: 0.5rem;">* Após adicionar, selecione os meses clicando nos botões abaixo do nome</p>
+        </div>
+    </div>
+
+    <div class="recording-warning">
+        <strong>📸 Atenção, equipe de gravação:</strong><br>
+        Evitem filmar <strong>logo após as celebrações</strong>. Os sacristães precisam fechar a igreja e desligar as luzes – combinem um horário alternativo (antes da missa, durante a semana, ou em outro espaço) para não prejudicar ninguém.
+    </div>
+
+    <div class="filter-bar">
+        <div class="filter-group"><span class="filter-label">📌 Tipo:</span><button class="filter-btn active" data-filter="all" data-filter-type="type">Todos (19)</button><button class="filter-btn" data-filter="video" data-filter-type="type">🎬 Vídeos (14)</button><button class="filter-btn" data-filter="arte" data-filter-type="type">🖼️ Artes (5)</button></div>
+        <div class="filter-group"><span class="filter-label">📅 Período:</span><button class="filter-btn active" data-filter="all" data-filter-type="month">Todos</button><button class="filter-btn" data-filter="abril" data-filter-type="month">Abril</button><button class="filter-btn" data-filter="maio" data-filter-type="month">Maio</button></div>
+    </div>
+
+    <div class="search-bar"><input type="text" id="searchInput" class="search-input" placeholder="🔍 Digite seu nome para ver apenas seus conteúdos (ex: Henry, Alynne...)" autocomplete="off"></div>
+
+    <div class="grid" id="cardsGrid"></div>
+
+    <div class="insights-section">
+        <h3>📊 Distribuição estratégica</h3>
+        <div class="stats-modern">
+            <div class="stat-modern-card"><div class="stat-number">14 vídeos</div><div>Participações distribuídas entre 20 membros ativos</div><div style="font-size:0.75rem; margin-top:0.3rem;">Grupos fixos (iguais para todos)</div></div>
+            <div class="stat-modern-card"><div class="stat-number">5 artes</div><div><strong>Henry · Alynne · Pedro · Ester · Mariah</strong> (individuais ou dupla)</div><div style="font-size:0.7rem;">Mapas dos terços reunidos em uma única arte (Henry)</div></div>
+        </div>
+        <p style="margin-top: 1.2rem; background: rgba(0,0,0,0.05); padding: 0.5rem 1rem; border-radius: 60px; text-align: center; font-size: 0.85rem;">
+            ✅ Cronograma completo com vídeos para movimentos (Legião, Terço dos Homens, Mãe Rainha). Qualquer dúvida, contatar Pedro Mandu.
+        </p>
+    </div>
+
+    <div class="footer-note">🌿 Planejamento completo + escala de gravação · PASCOM · Abril a Maio de 2026<br>Datas e grupos podem ser adaptados conforme disponibilidade.</div>
+</div>
+
+<script>
+    // Aguardar o Firebase carregar os dados
+    window.addEventListener("firebaseDataLoaded", () => {
+        // Agora os dados estão disponíveis globalmente: window.recebimentoStatus, window.suspensoesManuais, window.checklist
+        iniciarAplicacao();
+    });
+
+    // Se já estiverem carregados antes do evento, chamar diretamente
+    if (window.recebimentoStatus !== undefined) {
+        iniciarAplicacao();
+    } else {
+        // Caso o evento já tenha sido disparado antes do listener
+        if (window.recebimentoStatusLoaded) iniciarAplicacao();
+    }
+
+    function iniciarAplicacao() {
+        // =====================================================
+        // VERIFICA SE É ADMIN (parâmetro ?admin=true na URL)
+        // =====================================================
+        const urlParams = new URLSearchParams(window.location.search);
+        const isAdmin = urlParams.get('admin') === 'true';
+
+        // =====================================================
+        // GRUPOS FIXOS (DEFINIDOS MANUALMENTE)
+        // =====================================================
+        const groupsMariano = [
+            ["Alynne", "Henry", "Julia Marques"],
+            ["Gabriela", "Pedro Mandu", "Vitória"],
+            ["Luisa", "Luiza"],
+            ["Flavianne", "Sávio", "Mirella"],
+            ["Arianna", "Kamylla"],
+            ["Laura", "Victor", "Edson"],
+            ["Julia", "Geovana", "Pablo"]
+        ];
+        const grupoLegiao = ["Sávio", "Gabriela"];
+        const grupoTercoHomens = ["Pedro Mandu", "Edson"];
+        const grupoMaeRainha = ["Alynne", "Mariah"];
+        const grupoTríduo = ["Gabriela", "Victor", "Clara", "Julia Marques"];
+        const grupoFesta = ["Pedro Mandu", "Sávio", "Ruanny", "Henry"];
+        const grupoTestemunho = ["Laura", "Victor"];
+
+        function parseEventDateForSort(dateStr) {
+            const meses = { "janeiro":0,"fevereiro":1,"março":2,"abril":3,"maio":4,"junho":5,"julho":6,"agosto":7,"setembro":8,"outubro":9,"novembro":10,"dezembro":11 };
+            const parts = dateStr.split(" de ");
+            if (parts.length !== 2) return new Date(0);
+            let dia = parseInt(parts[0], 10);
+            let mes = meses[parts[1].toLowerCase()];
+            if (isNaN(mes)) return new Date(0);
+            return new Date(2026, mes, dia);
+        }
+
+        const eventosRaw = [
+            { id: 0, data: "22 de abril", titulo: "🎥 Tríduo da Padroeira · Preparação", tipo: "video", category: "video", individualidade: "Vídeo de abertura do Tríduo em honra à Nossa Senhora. Reflexão sobre os dias de preparação, convite para participar das missas e momentos de devoção. Destaque para a novena. Vídeo curto (menos de 1 minuto, de preferência).", grupo: grupoTríduo, responsavelArte: null },
+            { id: 1, data: "26 de abril", titulo: "🎥 Dia da Padroeira · Festa Solene", tipo: "video", category: "video", individualidade: "Vídeo especial celebrando a Padroeira. Imagens da procissão, coroação, mensagem de gratidão. Convidar todos para a missa solene e festividades. Vídeo curto (menos de 1 minuto, de preferência).", grupo: grupoFesta, responsavelArte: null },
+            { id: 2, data: "23 de abril", titulo: "🖼️ São Jorge", tipo: "arte", category: "arte", individualidade: "Arte com a imagem tradicional de São Jorge (cavaleiro, dragão), pequena biografia e oração. Cores fortes (vermelho, branco).", responsavelArte: "Alynne", grupo: null },
+            { id: 3, data: "25 de abril", titulo: "🖼️ São Marcos Evangelista", tipo: "arte", category: "arte", individualidade: "Arte com o leão alado, trecho do Evangelho (Mc 16,15). Fundo em tons terrosos.", responsavelArte: "Pedro", grupo: null },
+            { id: 4, data: "29 de abril", titulo: "🖼️ Santa Catarina de Sena · Doutora da Igreja", tipo: "arte", category: "arte", individualidade: "Arte com a imagem da santa dominicana, frase do 'Diálogo da Divina Providência'. Doutora da Igreja, padroeira da Europa.", responsavelArte: "Ester e Mariah (dupla)", grupo: null },
+            { id: 5, data: "30 de abril", titulo: "🎥 Abertura do Mês Mariano (Frei)", tipo: "video", category: "video", individualidade: "Frei explica o significado do mês de maio, convida para os terços caminhantes e para o bingo da Mãe Rainha. Vídeo curto (menos de 1 minuto, de preferência).", grupo: groupsMariano[0], responsavelArte: null },
+            { id: 6, data: "2 de maio", titulo: "🎥 Por que maio é o mês de Maria?", tipo: "video", category: "video", individualidade: "Vídeo didático explicando a tradição mariana e a devoção do mês. Vídeo curto (menos de 1 minuto, de preferência).", grupo: groupsMariano[1], responsavelArte: null },
+            { id: 7, data: "8 de maio", titulo: "🎥 Testemunho: Nossa Senhora ajudou minha família", tipo: "video", category: "video", individualidade: "Sugestão: procurem a Bia (ou outra pessoa com boa história) para contar como Maria intercedeu em sua vida. Pode ser áudio com imagens. Vídeo curto (menos de 1 minuto, de preferência). Escala: Laura e Victor são os responsáveis por organizar a gravação.", grupo: grupoTestemunho, responsavelArte: null },
+            { id: 8, data: "15 de maio", titulo: "🎥 Vídeo engraçado do Bingo – locutor atrapalhado", tipo: "video", category: "video", individualidade: "Primeiro vídeo do Bingo da Mãe Rainha. Tom descontraído, leve e engraçado (estilo locutor se atrapalhando ou algo similar). Vídeo curto (menos de 1 minuto, de preferência).", grupo: groupsMariano[2], responsavelArte: null },
+            { id: 9, data: "17 de maio", titulo: "🎥 Curiosidade mariana: Símbolos de Maria", tipo: "video", category: "video", individualidade: "Explicação sobre símbolos como a estrela, a rosa, o lírio e o manto azul nas procissões. Vídeo curto (menos de 1 minuto, de preferência).", grupo: groupsMariano[3], responsavelArte: null },
+            { id: 10, data: "22 de maio", titulo: "🎥 Segundo vídeo do Bingo – 'O que você faria com o prêmio?'", tipo: "video", category: "video", individualidade: "Entrevistas engraçadas com fiéis respondendo o que fariam com o prêmio do bingo. Vídeo curto (menos de 1 minuto, de preferência).", grupo: groupsMariano[4], responsavelArte: null },
+            { id: 11, data: "29 de maio", titulo: "🎥 Terceiro vídeo do Bingo – chamada de última hora", tipo: "video", category: "video", individualidade: "Vídeo descontraído e rápido lembrando os fiéis de não perderem o grande bingo. Tom engraçado e leve. Vídeo curto (menos de 1 minuto, de preferência).", grupo: groupsMariano[5], responsavelArte: null },
+            { id: 12, data: "3 de maio", titulo: "🎥 Legião de Maria – testemunho e missão", tipo: "video", category: "video", individualidade: "Vídeo sério com um representante da Legião de Maria. Abordar a história, a missão da Legião e a importância da devoção mariana. Tom respeitoso e edificante. Grupo responsável deve contatar Pedro Mandu para orientação de como encontrar o movimento.", grupo: grupoLegiao, responsavelArte: null },
+            { id: 13, data: "10 de maio", titulo: "🎥 Terço dos Homens – fé e testemunho", tipo: "video", category: "video", individualidade: "Vídeo sério com um membro do Terço dos Homens. Falar sobre a experiência de participar, a força da oração masculina e o compromisso com a fé. Tom respeitoso. Contatar Pedro Mandu se precisar de contato.", grupo: grupoTercoHomens, responsavelArte: null },
+            { id: 14, data: "20 de maio", titulo: "🎥 Grupo Mãe Rainha – devoção e acolhida", tipo: "video", category: "video", individualidade: "Vídeo sério com um representante do Grupo Mãe Rainha. Apresentar o carisma, as atividades e a importância desse movimento na paróquia. Tom respeitoso. Contatar Pedro Mandu para facilitar o contato.", grupo: grupoMaeRainha, responsavelArte: null },
+            { id: 15, data: "2 de maio", titulo: "🖼️ Terços Caminhando – Rotas e horários (Tríduo e Mês Mariano)", tipo: "arte", category: "arte", individualidade: "Arte com intuito de informar o acontecimento dos terços durante o período do Tríduo e Mês Mariano. Incluir horários e pontos de partida.", responsavelArte: "Henry", grupo: null },
+            { id: 16, data: "10 de maio", titulo: "🖼️ Dia das Mães", tipo: "arte", category: "arte", individualidade: "Arte especial para o Dia das Mães, com mensagem mariana e carinhosa.", responsavelArte: "Henry", grupo: null },
+            { id: 17, data: "24 de maio", titulo: "🖼️ Nossa Senhora Auxiliadora", tipo: "arte", category: "arte", individualidade: "Arte em homenagem à missa de Nossa Senhora Auxiliadora.", responsavelArte: "Ester", grupo: null }
+        ];
+
+        const eventos = [...eventosRaw].sort((a,b) => parseEventDateForSort(a.data) - parseEventDateForSort(b.data));
+
+        // ========== FUNÇÕES FIREBASE (substituem localStorage) ==========
+        let recebimentoStatus = window.recebimentoStatus || {};
+        let suspensoesManuais = window.suspensoesManuais || {};
+        let checklist = window.checklist || {};
+
+        async function updateRecebimentoStatus(eventId, newStatus) {
+            await window.updateRecebimentoStatusFirebase(eventId, newStatus);
+            recebimentoStatus = window.recebimentoStatus;
+            renderCards();
+            atualizarPainelSuspensos();
+        }
+
+        async function updateSuspensoesManuaisFirebase(newValue) {
+            await window.updateSuspensoesManuaisFirebase(newValue);
+            suspensoesManuais = window.suspensoesManuais;
+            atualizarPainelSuspensos();
+            renderCards();
+        }
+
+        async function updateChecklistFirebase(newValue) {
+            await window.updateChecklistFirebase(newValue);
+            checklist = window.checklist;
+            renderCards();
+        }
+
+        function isDataVencida(dateStr, hoje) {
+            const partes = dateStr.split(" de ");
+            if (partes.length !== 2) return false;
+            const meses = { "abril": 3, "maio": 4 };
+            const mesNum = meses[partes[1].toLowerCase()];
+            if (mesNum === undefined) return false;
+            const dataEvento = new Date(2026, mesNum, parseInt(partes[0]));
+            return dataEvento < hoje;
+        }
+
+        function getPessoasSuspensasAutomaticas() {
+            const hoje = new Date();
+            hoje.setHours(0,0,0,0);
+            const pessoas = new Set();
+            eventos.forEach(ev => {
+                if (ev.tipo !== 'video' || !ev.grupo) return;
+                const status = recebimentoStatus[ev.id];
+                if (status === 'nao_recebido' && isDataVencida(ev.data, hoje)) {
+                    ev.grupo.forEach(p => pessoas.add(p));
+                }
+            });
+            return Array.from(pessoas);
+        }
+
+        function atualizarPainelSuspensos() {
+            const suspensosAuto = getPessoasSuspensasAutomaticas();
+            const suspensosManuaisKeys = Object.keys(suspensoesManuais);
+            const todos = [...new Set([...suspensosAuto, ...suspensosManuaisKeys])].sort();
+            const panel = document.getElementById('commitmentPanel');
+            const listaCompacta = document.getElementById('suspensosListaCompacta');
+            const container = document.getElementById('suspensoesListaContainer');
+            
+            if (todos.length > 0) {
+                panel.classList.add('visible');
+                listaCompacta.innerHTML = todos.map(n => `<span class="suspenso-tag-compacto">🚫 ${n}</span>`).join('');
+            } else {
+                panel.classList.remove('visible');
+                listaCompacta.innerHTML = '';
+            }
+            
+            if (todos.length === 0) {
+                container.innerHTML = '<div class="sem-suspensos">✅ Nenhuma suspensão ativa no momento.</div>';
+            } else {
+                const meses = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+                container.innerHTML = todos.map(nome => {
+                    const mesesSuspenso = suspensoesManuais[nome] || [];
+                    const isAutomatico = !suspensoesManuais[nome];
+                    const periodoText = isAutomatico ? "⚠️ Suspenso por não envio de conteúdo" : (mesesSuspenso.length ? `Suspenso até: ${mesesSuspenso.map(m=>m.toUpperCase()).join(", ")}` : "Suspensão permanente");
+                    return `
+                        <div class="suspenso-item" data-nome="${nome}">
+                            <span class="suspenso-nome">🚫 ${nome}</span>
+                            <span class="suspenso-periodo">${periodoText}</span>
+                            <div class="admin-suspenso-controls" style="${isAdmin ? '' : 'display: none;'}">
+                                ${!isAutomatico ? `
+                                    <div class="mes-selector-group" id="mesSelector_${nome.replace(/\s/g, '_')}">
+                                        ${meses.map(mes => `<span class="mes-selector ${mesesSuspenso.includes(mes) ? 'selected' : ''}" data-mes="${mes}" data-nome="${nome}">${mes.toUpperCase()}</span>`).join('')}
+                                    </div>
+                                    <button class="btn-remover-suspensao" data-nome="${nome}">🗑️ Remover suspensão</button>
+                                ` : `
+                                    <span style="font-size:0.7rem; color:#c62828;">⚠️ Suspensão automática (vídeo não entregue)</span>
+                                    <button class="btn-remover-suspensao" data-nome="${nome}" data-remove-auto="true">✅ Remover suspensão (marcar como entregue)</button>
+                                `}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                
+                if (isAdmin) {
+                    document.querySelectorAll('.mes-selector').forEach(el => {
+                        el.addEventListener('click', async (e) => {
+                            const nome = el.getAttribute('data-nome');
+                            const mes = el.getAttribute('data-mes');
+                            let atual = suspensoesManuais[nome] || [];
+                            if (atual.includes(mes)) atual = atual.filter(m => m !== mes);
+                            else atual.push(mes);
+                            if (atual.length === 0) delete suspensoesManuais[nome];
+                            else suspensoesManuais[nome] = atual;
+                            await updateSuspensoesManuaisFirebase(suspensoesManuais);
+                        });
+                    });
+                    document.querySelectorAll('.btn-remover-suspensao').forEach(btn => {
+                        btn.addEventListener('click', async (e) => {
+                            const nome = btn.getAttribute('data-nome');
+                            const isAuto = btn.getAttribute('data-remove-auto') === 'true';
+                            if (isAuto) {
+                                for (const ev of eventos) {
+                                    if (ev.tipo === 'video' && ev.grupo && ev.grupo.some(m => m.toLowerCase() === nome.toLowerCase())) {
+                                        if (recebimentoStatus[ev.id] === 'nao_recebido') {
+                                            await updateRecebimentoStatus(ev.id, 'recebido');
+                                        }
+                                    }
+                                }
+                            } else {
+                                delete suspensoesManuais[nome];
+                                await updateSuspensoesManuaisFirebase(suspensoesManuais);
+                            }
+                        });
+                    });
+                }
+            }
+        }
+
+        async function adicionarSuspensaoManual(nome) {
+            if (!nome || !nome.trim()) return;
+            const nomeLimpo = nome.trim();
+            if (!suspensoesManuais[nomeLimpo]) {
+                suspensoesManuais[nomeLimpo] = [];
+                await updateSuspensoesManuaisFirebase(suspensoesManuais);
+            }
+        }
+
+        async function updateCheckbox(eventId, field, value) {
+            if (!checklist[eventId]) checklist[eventId] = { produzido: false, editado: false, enviado: false };
+            checklist[eventId][field] = value;
+            await updateChecklistFirebase(checklist);
+        }
+
+        function isPersonInEvent(event, nomePesquisa) {
+            if (!nomePesquisa) return true;
+            const nome = nomePesquisa.trim().toLowerCase();
+            if (event.tipo === 'video' && event.grupo) return event.grupo.some(m => m.toLowerCase().includes(nome));
+            else if (event.tipo === 'arte' && event.responsavelArte) return event.responsavelArte.toLowerCase().includes(nome);
+            return false;
+        }
+
+        function getMonthFromDate(dateStr) {
+            if (dateStr.includes("abril")) return "abril";
+            if (dateStr.includes("maio")) return "maio";
+            return "";
+        }
+
+        let currentTypeFilter = 'all';
+        let currentMonthFilter = 'all';
+        let currentSearchTerm = '';
+
+        function renderCards() {
+            const grid = document.getElementById('cardsGrid');
+            grid.innerHTML = '';
+            let filtered = eventos.filter(ev => {
+                if (currentTypeFilter !== 'all' && ev.tipo !== currentTypeFilter) return false;
+                if (currentMonthFilter !== 'all') {
+                    const eventMonth = getMonthFromDate(ev.data);
+                    if (eventMonth !== currentMonthFilter) return false;
+                }
+                return true;
+            });
+            if (currentSearchTerm.trim() !== '') filtered = filtered.filter(ev => isPersonInEvent(ev, currentSearchTerm));
+            if (filtered.length === 0) {
+                const noResults = document.createElement('div');
+                noResults.className = 'no-results';
+                noResults.innerHTML = currentSearchTerm.trim() ? `🔍 Nenhum conteúdo encontrado para "<strong>${currentSearchTerm}</strong>".` : `📭 Nenhum conteúdo encontrado para os filtros selecionados.`;
+                grid.appendChild(noResults);
+                return;
+            }
+            const today = new Date(); today.setHours(0,0,0,0);
+            function parseEventDate(dateStr) {
+                const meses = { "janeiro":0,"fevereiro":1,"março":2,"abril":3,"maio":4,"junho":5,"julho":6,"agosto":7,"setembro":8,"outubro":9,"novembro":10,"dezembro":11 };
+                const parts = dateStr.split(" de ");
+                if (parts.length !== 2) return new Date(0);
+                let dia = parseInt(parts[0],10);
+                let mes = meses[parts[1].toLowerCase()];
+                if (isNaN(mes)) return new Date(0);
+                return new Date(2026, mes, dia);
+            }
+            filtered.forEach((ev, idx) => {
+                const card = document.createElement('div');
+                const categoryClass = ev.category === 'video' ? 'card-video' : 'card-arte';
+                card.className = `card ${categoryClass}`;
+                card.style.animationDelay = `${idx * 0.03}s`;
+                const eventDate = parseEventDate(ev.data);
+                const isPast = eventDate < today;
+                if (isPast && !isAdmin) card.classList.add('card-past');
+                else if (isPast && isAdmin) card.style.opacity = '0.85';
+                const headerDiv = document.createElement('div');
+                headerDiv.className = 'card-header';
+                headerDiv.innerHTML = `<span class="date">📅 ${ev.data}</span><span class="type-badge ${ev.tipo}">${ev.tipo === 'video' ? '🎬 VÍDEO' : '🖼️ ARTE'}</span>`;
+                card.appendChild(headerDiv);
+                const title = document.createElement('div');
+                title.className = 'card-title';
+                title.innerText = ev.titulo;
+                card.appendChild(title);
+                const contentDiv = document.createElement('div');
+                contentDiv.className = 'card-content';
+                const indiv = document.createElement('div');
+                indiv.className = 'individualidade';
+                indiv.innerHTML = `<strong>✧ Individualidade:</strong> ${ev.individualidade}`;
+                contentDiv.appendChild(indiv);
+                const escalaDiv = document.createElement('div');
+                if (ev.tipo === 'video') {
+                    escalaDiv.className = 'escala';
+                    escalaDiv.innerHTML = `<strong>🎥 Escala de gravação:</strong> Grupo de ${ev.grupo.length}`;
+                    const membrosDiv = document.createElement('div');
+                    membrosDiv.className = 'membros';
+                    ev.grupo.forEach(nome => { const span = document.createElement('span'); span.className = 'membro'; span.innerText = nome; membrosDiv.appendChild(span); });
+                    escalaDiv.appendChild(membrosDiv);
+                } else {
+                    escalaDiv.className = 'escala escala-arte';
+                    escalaDiv.innerHTML = `<strong>🎨 Responsável pela arte:</strong> ${ev.responsavelArte}`;
+                }
+                contentDiv.appendChild(escalaDiv);
+                card.appendChild(contentDiv);
+                const footer = document.createElement('div');
+                footer.className = 'card-footer';
+                const status = recebimentoStatus[ev.id] || 'aguardando';
+                let statusDiv = document.createElement('div');
+                if (status === 'recebido') { statusDiv.className = 'recebimento-status status-recebido'; statusDiv.innerHTML = '✅ Conteúdo RECEBIDO'; }
+                else if (status === 'nao_recebido') { statusDiv.className = 'recebimento-status status-nao-recebido'; statusDiv.innerHTML = '❌ Conteúdo NÃO RECEBIDO'; if(isDataVencida(ev.data, today)) statusDiv.title = '⚠️ Este conteúdo não foi entregue no prazo. Os membros deste grupo foram suspensos!'; }
+                else { statusDiv.className = 'recebimento-status status-aguardando'; statusDiv.innerHTML = '⏳ Aguardando entrega'; }
+                footer.appendChild(statusDiv);
+                if (isAdmin) {
+                    const adminDiv = document.createElement('div');
+                    adminDiv.className = 'admin-buttons';
+                    const btnRecebido = document.createElement('button'); btnRecebido.className = 'admin-btn admin-btn-recebido'; btnRecebido.innerHTML = '✅ Recebido'; btnRecebido.onclick = () => updateRecebimentoStatus(ev.id, 'recebido');
+                    const btnNaoRecebido = document.createElement('button'); btnNaoRecebido.className = 'admin-btn admin-btn-nao-recebido'; btnNaoRecebido.innerHTML = '❌ Não recebido'; btnNaoRecebido.onclick = () => updateRecebimentoStatus(ev.id, 'nao_recebido');
+                    const btnAguardando = document.createElement('button'); btnAguardando.className = 'admin-btn admin-btn-aguardando'; btnAguardando.innerHTML = '⏳ Aguardando'; btnAguardando.onclick = () => updateRecebimentoStatus(ev.id, 'aguardando');
+                    adminDiv.appendChild(btnRecebido); adminDiv.appendChild(btnNaoRecebido); adminDiv.appendChild(btnAguardando);
+                    footer.appendChild(adminDiv);
+                }
+                const states = checklist[ev.id] || { produzido: false, editado: false, enviado: false };
+                const isLocked = isPast && !isAdmin;
+                const prodGroup = document.createElement('div'); prodGroup.className = 'check-group';
+                const prodChk = document.createElement('input'); prodChk.type = 'checkbox'; prodChk.checked = states.produzido;
+                if (!isLocked && ev.tipo === 'video') prodChk.addEventListener('change', (e) => updateCheckbox(ev.id, 'produzido', e.target.checked));
+                else prodChk.disabled = true;
+                const prodLabel = document.createElement('label'); prodLabel.innerText = '🎥 Produzido / Gravado';
+                prodGroup.appendChild(prodChk); prodGroup.appendChild(prodLabel);
+                footer.appendChild(prodGroup);
+                const editGroup = document.createElement('div'); editGroup.className = 'check-group';
+                const editChk = document.createElement('input'); editChk.type = 'checkbox'; editChk.checked = states.editado;
+                if (!isLocked && ev.tipo === 'video') editChk.addEventListener('change', (e) => updateCheckbox(ev.id, 'editado', e.target.checked));
+                else editChk.disabled = true;
+                const editLabel = document.createElement('label'); editLabel.innerText = '✂️ Editado';
+                editGroup.appendChild(editChk); editGroup.appendChild(editLabel);
+                footer.appendChild(editGroup);
+                const envGroup = document.createElement('div'); envGroup.className = 'check-group';
+                const envChk = document.createElement('input'); envChk.type = 'checkbox'; envChk.checked = states.enviado;
+                if (!isLocked && ev.tipo === 'video') envChk.addEventListener('change', (e) => updateCheckbox(ev.id, 'enviado', e.target.checked));
+                else envChk.disabled = true;
+                const envLabel = document.createElement('label'); envLabel.innerText = '📤 Enviado / Aprovado';
+                envGroup.appendChild(envChk); envGroup.appendChild(envLabel);
+                footer.appendChild(envGroup);
+                card.appendChild(footer);
+                grid.appendChild(card);
+            });
+        }
+
+        if (isAdmin) {
+            const adminDiv = document.getElementById('adminSuspensoControls');
+            if (adminDiv) adminDiv.style.display = 'block';
+            const btnAdd = document.getElementById('btnAdicionarSuspenso');
+            const inputNovo = document.getElementById('novoSuspensoInput');
+            if (btnAdd) btnAdd.addEventListener('click', () => { adicionarSuspensaoManual(inputNovo.value); inputNovo.value = ''; });
+            if (inputNovo) inputNovo.addEventListener('keypress', (e) => { if (e.key === 'Enter') { adicionarSuspensaoManual(inputNovo.value); inputNovo.value = ''; } });
+        }
+
+        const typeBtns = document.querySelectorAll('[data-filter-type="type"]');
+        typeBtns.forEach(btn => btn.addEventListener('click', () => { typeBtns.forEach(b => b.classList.remove('active')); btn.classList.add('active'); currentTypeFilter = btn.getAttribute('data-filter'); renderCards(); }));
+        const monthBtns = document.querySelectorAll('[data-filter-type="month"]');
+        monthBtns.forEach(btn => btn.addEventListener('click', () => { monthBtns.forEach(b => b.classList.remove('active')); btn.classList.add('active'); currentMonthFilter = btn.getAttribute('data-filter'); renderCards(); }));
+        const searchInput = document.getElementById('searchInput');
+        searchInput.addEventListener('input', (e) => { currentSearchTerm = e.target.value; renderCards(); });
+
+        renderCards();
+        atualizarPainelSuspensos();
+    }
+</script>
+</body>
+</html>
